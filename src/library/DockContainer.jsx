@@ -82,6 +82,7 @@ const DockIcon = ({
   className,
   children,
   href,
+  label,
   target = "_blank",
   rel = "noopener noreferrer",
   onClick,
@@ -116,21 +117,22 @@ const DockIcon = ({
     damping: 15,
   });
 
-  const handleClick = (e) => {
-    if (href) {
-      if (target === "_blank") {
-        window.open(href, target, rel ? `rel=${rel}` : "");
-      } else {
-        window.location.href = href;
+  // Render a real anchor when there is a destination: middle-click, "open in
+  // new tab" and screen readers all depend on it being a link, not a div with
+  // a click handler.
+  const Component = href ? motion.a : motion.div;
+  const linkProps = href
+    ? {
+        href,
+        target,
+        rel: target === "_blank" ? rel : undefined,
+        "aria-label": label,
+        title: label,
       }
-    }
-    if (onClick) {
-      onClick(e);
-    }
-  };
+    : {};
 
   return (
-    <motion.div
+    <Component
       ref={ref}
       style={{
         width: scaleSize,
@@ -140,16 +142,17 @@ const DockIcon = ({
       }}
       onMouseEnter={() => hoverScale.set(1.1)}
       onMouseLeave={() => hoverScale.set(1)}
-      onClick={handleClick}
+      onClick={onClick}
       className={cn(
         "flex aspect-square cursor-pointer items-center justify-center rounded-xl " +
           "transition-colors duration-200",
         className
       )}
+      {...linkProps}
       {...props}
     >
       {children}
-    </motion.div>
+    </Component>
   );
 };
 

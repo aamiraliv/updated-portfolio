@@ -172,6 +172,11 @@ export default function Aurora(props) {
     const mesh = new Mesh(gl, { geometry, program });
     ctn.appendChild(gl.canvas);
 
+    // Converting the hex stops allocated three Color objects every frame.
+    // Cache them and only rebuild when the stops themselves change.
+    let cachedStopsKey = colorStops.join("|");
+    let cachedStops = colorStopsArray;
+
     let animateId = 0;
     const update = (t) => {
       animateId = requestAnimationFrame(update);
@@ -179,18 +184,34 @@ export default function Aurora(props) {
       program.uniforms.uTime.value = time * speed * 0.1;
       program.uniforms.uAmplitude.value = propsRef.current.amplitude ?? 1.0;
       program.uniforms.uBlend.value = propsRef.current.blend ?? blend;
+
       const stops = propsRef.current.colorStops ?? colorStops;
-      program.uniforms.uColorStops.value = stops.map((hex) => {
-        const c = new Color(hex);
-        return [c.r, c.g, c.b];
-      });
+      const key = stops.join("|");
+      if (key !== cachedStopsKey) {
+        cachedStopsKey = key;
+        cachedStops = stops.map((hex) => {
+          const c = new Color(hex);
+          return [c.r, c.g, c.b];
+        });
+      }
+      program.uniforms.uColorStops.value = cachedStops;
+
       renderer.render({ scene: mesh });
     };
     animateId = requestAnimationFrame(update);
 
+    // A full-screen shader is the most expensive thing on the page. Once the
+    // hero has scrolled away nobody can see it, so stop drawing until it's back.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(animateId);
+      animateId = entry.isIntersecting ? requestAnimationFrame(update) : 0;
+    });
+    io.observe(ctn);
+
     resize();
 
     return () => {
+      io.disconnect();
       cancelAnimationFrame(animateId);
       window.removeEventListener("resize", resize);
       if (ctn && gl.canvas.parentNode === ctn) {
@@ -198,6 +219,9 @@ export default function Aurora(props) {
       }
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
+    // `blend` and `colorStops` are intentionally read through propsRef inside
+    // the render loop, so they stay live without tearing down the GL context.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [amplitude]);
 
   return <div ref={ctnDom} className={`w-full ${height}`} />;

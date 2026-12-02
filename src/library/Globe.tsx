@@ -87,7 +87,15 @@ export function Globe({
     });
 
     setTimeout(() => (canvasRef.current!.style.opacity = "1"), 0);
+
+    // Only spin while the globe is actually on screen.
+    const io = new IntersectionObserver(([entry]) =>
+      globe.toggle(entry.isIntersecting)
+    );
+    io.observe(canvasRef.current!);
+
     return () => {
+      io.disconnect();
       globe.destroy();
       window.removeEventListener("resize", onResize);
     };

@@ -4,23 +4,19 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss({
-      theme: {
-        extend: {
-          keyframes: {
-            shine1: {
-              "0%": { "background-position": "100%" },
-              "100%": { "background-position": "-100%" },
-            },
-          },
-          animation: {
-            shine1: "shine 5s linear infinite",
-          },
+  plugins: [react(), tailwindcss()],
+  build: {
+    // The WebGL bits (ogl/aurora, cobe/globe) and motion are large enough that
+    // bundling them with app code pushed the single chunk past 800 kB.
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          motion: ["motion", "framer-motion"],
+          webgl: ["ogl", "cobe"],
         },
       },
-      plugins: [],
-    }),
-  ],
+    },
+    chunkSizeWarningLimit: 700,
+  },
 });

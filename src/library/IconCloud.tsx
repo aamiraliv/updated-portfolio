@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { renderToString } from "react-dom/server";
 
 interface Icon {
   x: number;
@@ -27,7 +26,10 @@ export function IconCloud({ icons, images }: IconCloudProps) {
   const [rotation] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  // Read every frame by the render loop, so it lives in a ref: as state, each
+  // mouse move re-rendered the component and tore down/restarted the loop.
+  const mousePosRef = useRef({ x: 0, y: 0 });
+  const visibleRef = useRef(true);
   const [targetRotation, setTargetRotation] = useState<{
     x: number;
     y: number;
@@ -76,16 +78,20 @@ export function IconCloud({ icons, images }: IconCloudProps) {
             imagesLoadedRef.current[index] = true;
           };
         } else {
-          // Handle SVG icons
+          // Handle SVG icons. react-dom/server is ~150 kB and this branch only
+          // runs when the caller passes React nodes instead of image URLs, so
+          // it is loaded on demand rather than bundled with the app.
           offCtx.scale(0.4, 0.4);
-          const svgString = renderToString(item as React.ReactElement);
-          const img = new Image();
-          img.src = "data:image/svg+xml;base64," + btoa(svgString);
-          img.onload = () => {
-            offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
-            offCtx.drawImage(img, 0, 0);
-            imagesLoadedRef.current[index] = true;
-          };
+          import("react-dom/server").then(({ renderToString }) => {
+            const svgString = renderToString(item as React.ReactElement);
+            const img = new Image();
+            img.src = "data:image/svg+xml;base64," + btoa(svgString);
+            img.onload = () => {
+              offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
+              offCtx.drawImage(img, 0, 0);
+              imagesLoadedRef.current[index] = true;
+            };
+          });
         }
       }
       return offscreen;
@@ -190,7 +196,7 @@ export function IconCloud({ icons, images }: IconCloudProps) {
     if (rect) {
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      setMousePos({ x, y });
+      mousePosRef.current = { x, y };
     }
 
     if (isDragging) {
@@ -217,13 +223,18 @@ export function IconCloud({ icons, images }: IconCloudProps) {
     if (!canvas || !ctx) return;
 
     const animate = () => {
+      // Off screen: stop the loop; the observer below restarts it.
+      if (!visibleRef.current) {
+        animationFrameRef.current = 0;
+        return;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const centerX = canvas.width / 2;
       const centerY = canvas.height / 2;
       const maxDistance = Math.sqrt(centerX * centerX + centerY * centerY);
-      const dx = mousePos.x - centerX;
-      const dy = mousePos.y - centerY;
+      const dx = mousePosRef.current.x - centerX;
+      const dy = mousePosRef.current.y - centerY;
       const distance = Math.sqrt(dx * dx + dy * dy);
       const speed = 0.003 + (distance / maxDistance) * 0.01;
 
@@ -298,14 +309,22 @@ export function IconCloud({ icons, images }: IconCloudProps) {
       animationFrameRef.current = requestAnimationFrame(animate);
     };
 
+    const io = new IntersectionObserver(([entry]) => {
+      visibleRef.current = entry.isIntersecting;
+      if (entry.isIntersecting && !animationFrameRef.current) animate();
+    });
+    io.observe(canvas);
+
     animate();
 
     return () => {
+      io.disconnect();
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = 0;
       }
     };
-  }, [icons, images, iconPositions, isDragging, mousePos, targetRotation]);
+  }, [icons, images, iconPositions, isDragging, targetRotation]);
 
   return (
     <canvas
