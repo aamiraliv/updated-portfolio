@@ -3,16 +3,25 @@ import { Outlet } from "react-router-dom";
 import { motion, useScroll, useSpring } from "motion/react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { TbBrandLeetcode } from "react-icons/tb";
-import { Mail } from "lucide-react";
+import { Mail, Volume2, VolumeX } from "lucide-react";
 import { SlideTabs } from "../components/SlideTabs";
 import { Dock, DockIcon } from "../library/DockContainer";
 import { Footer } from "../components/Footer";
+import { CustomCursor } from "../components/CustomCursor";
+import { GitTimeline } from "../components/GitTimeline";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
+import { installSound, setSoundEnabled, useSoundEnabled } from "../lib/sound";
 import { socials } from "../data/content";
 import logo from "../assets/logo.png";
 
 export const Layout = () => {
   useSmoothScroll();
+  React.useEffect(() => installSound(), []);
+
+  // Music + click sounds. Off until the visitor turns it on.
+  const soundOn = useSoundEnabled();
+  const soundLabel = soundOn ? "Turn sound off" : "Turn sound on";
+  const toggleSound = () => setSoundEnabled(!soundOn);
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, {
@@ -81,8 +90,35 @@ export const Layout = () => {
           <DockIcon href={socials.mail} target="_self" label="Email">
             <Mail size={18} className="text-white/60" />
           </DockIcon>
+          <DockIcon
+            role="button"
+            tabIndex={0}
+            aria-label={soundLabel}
+            aria-pressed={soundOn}
+            title={soundLabel}
+            onClick={toggleSound}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleSound();
+              }
+            }}
+          >
+            {soundOn ? (
+              <Volume2 size={18} className="text-violet-300" />
+            ) : (
+              <VolumeX size={18} className="text-white/60" />
+            )}
+          </DockIcon>
         </Dock>
       </div>
+
+      <GitTimeline />
+
+      <CustomCursor />
+
+      {/* Moving film grain over everything */}
+      <div aria-hidden="true" className="film-grain" />
     </div>
   );
 };

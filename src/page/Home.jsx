@@ -3,10 +3,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import personalImage from "../assets/personal-image.jpg";
 import Aurora from "../library/Aurora";
-import { ShineBorder } from "../library/ShineBorder";
-import { cn } from "../lib/utils";
-import { AnimatedShinyText } from "../library/AnimatedShinyText";
-import { TextShimmer } from "../library/TextShimmer";
+import { ScrambleText } from "../library/ScrambleText";
+import { HeroDust } from "../components/HeroDust";
 import MyDisplay from "../components/BentoGrid";
 import { ITSkillsMarquee } from "../components/SkillsMarque";
 import { About } from "../components/sections/About";
@@ -15,6 +13,7 @@ import { Experience } from "../components/sections/Experience";
 import { Contact } from "../components/sections/Contact";
 import { SectionHeading } from "../library/Reveal";
 import { StackShowcase } from "../components/stack/StackShowcase";
+import { DotMatrixName } from "../components/DotMatrixName";
 import { scrollToSection } from "../hooks/useSmoothScroll";
 import { profile } from "../data/content";
 
@@ -26,7 +25,14 @@ const Hero = () => {
       ? {}
       : {
           initial: { opacity: 0, y: 18, filter: "blur(8px)" },
-          animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+          // `filter: none` once settled, so the live canvases inside aren't
+          // pushed through a filter on every frame.
+          animate: {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            transitionEnd: { filter: "none" },
+          },
           transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] },
         };
 
@@ -72,55 +78,46 @@ const Hero = () => {
         />
       </div>
 
+      {/* Floating grains that scatter around the cursor */}
+      <HeroDust className="z-[3]" />
+
       {/* Copy */}
-      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-10 px-4 select-none sm:gap-6 sm:px-8 md:gap-14">
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-8 px-4 select-none sm:gap-10 sm:px-8 md:gap-12">
         <motion.div
-          {...rise(0.05)}
+          {...rise(0.1)}
           className="flex flex-col items-center justify-center gap-1 sm:gap-2"
         >
-          <div
-            className={cn(
-              "group glass-nav rounded-full text-base text-white transition-all ease-in hover:cursor-default"
-            )}
+          <h1 className="sr-only">Hi, I'm {profile.name}</h1>
+          <p
+            aria-hidden="true"
+            className="font-poiret text-center text-xl font-bold tracking-wide text-neutral-300/80 drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)] sm:text-2xl md:text-3xl"
           >
-            <AnimatedShinyText className="inline-flex items-center justify-center px-3 py-1 text-xs transition ease-out select-none sm:px-4 sm:text-sm">
-              <span>✨ I help brands turn bold ideas</span>
-              <ArrowRight className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
-            </AnimatedShinyText>
-          </div>
-          <TextShimmer
-            className="text-center font-mono text-xs sm:text-[15px]"
-            duration={2}
-          >
-            into beautiful & functional digital products.
-          </TextShimmer>
-        </motion.div>
-
-        <motion.div
-          {...rise(0.18)}
-          className="flex flex-col items-center justify-center gap-1 sm:gap-2"
-        >
-          <h1 className="font-poiret text-center text-4xl font-bold tracking-wide text-neutral-300/80 drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)] sm:text-5xl md:text-6xl lg:text-7xl">
-            Hi, I'm <span className="text-white">{profile.name}</span>
-          </h1>
-          <p className="text-center font-mono text-sm tracking-wide text-neutral-300/70 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base md:text-lg">
-            {profile.tagline}
+            Hi, I'm
           </p>
+          {/* The name as a field of dots that swirl around the pointer */}
+          <DotMatrixName
+            text={profile.name.toUpperCase()}
+            className="mt-2 w-[min(92vw,60rem)] sm:mt-3"
+          />
         </motion.div>
 
-        <motion.div
-          {...rise(0.3)}
-          className="flex flex-col items-center justify-center gap-1 sm:gap-2"
-        >
-          <TextShimmer
-            className="text-center font-mono text-xs sm:text-[15px]"
-            duration={2}
-          >
-            crafting seamless web experiences.
-          </TextShimmer>
-          <p className="font-poiret max-w-md text-center text-xs tracking-wide text-neutral-300/65 sm:max-w-none sm:text-sm">
-            Currently building full-stack apps using React, Tailwind, Spring
-            Boot &amp; Microservices ☁️
+        {/* Who I am — decodes out of random code, and again every few seconds
+            or on hover */}
+        <motion.div {...rise(0.25)} className="flex items-center justify-center">
+          <p className="font-code flex items-center gap-1 text-center text-sm tracking-wide text-white/70 drop-shadow-[0_1px_12px_rgba(0,0,0,0.9)] sm:text-base md:text-lg">
+            <span className="text-violet-300/50">&lt;</span>
+            <ScrambleText
+              text={profile.headline}
+              trigger="mount"
+              delay={0.7}
+              loopEvery={7000}
+              replayOnHover
+            />
+            <span className="text-violet-300/50">/&gt;</span>
+            <span
+              aria-hidden="true"
+              className="code-caret ml-1 inline-block h-[1.05em] w-[0.5em] translate-y-[1px] bg-violet-300/60"
+            />
           </p>
         </motion.div>
 
@@ -132,38 +129,22 @@ const Hero = () => {
           <button
             type="button"
             onClick={() => scrollToSection("works")}
-            className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[0.12] px-5 py-2.5 text-xs text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white/[0.2] sm:text-sm"
+            className="glass-glow-btn group inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs text-white sm:text-[13px]"
           >
             View my work
             <ArrowRight
-              size={14}
+              size={13}
               className="transition-transform duration-200 group-hover:translate-x-0.5"
             />
           </button>
           <button
             type="button"
             onClick={() => scrollToSection("contact")}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-5 py-2.5 text-xs text-white/75 backdrop-blur-xl transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white sm:text-sm"
+            className="glass-glow-btn glass-glow-btn--quiet inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs text-white/80 hover:text-white sm:text-[13px]"
           >
             Get in touch
           </button>
         </motion.div>
-      </div>
-
-      {/* Mobile: top/bottom shine borders */}
-      <div className="absolute -top-1 left-0 z-20 flex h-[100px] w-full rounded-b-full sm:hidden">
-        <ShineBorder shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]} />
-      </div>
-      <div className="absolute -bottom-1 left-0 z-20 flex h-[100px] w-full rounded-t-full sm:hidden">
-        <ShineBorder shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]} />
-      </div>
-
-      {/* Desktop: left/right shine borders */}
-      <div className="hidden sm:absolute sm:top-0 sm:-right-2 sm:z-20 sm:flex sm:h-full sm:w-[150px] sm:rounded-l-full md:w-[200px]">
-        <ShineBorder shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]} />
-      </div>
-      <div className="hidden sm:absolute sm:top-0 sm:-left-2 sm:z-20 sm:flex sm:h-full sm:w-[150px] sm:rounded-r-full md:w-[200px]">
-        <ShineBorder shineColor={["#A07CFE", "#FE8FB5", "#FFBE7B"]} />
       </div>
 
       <motion.button

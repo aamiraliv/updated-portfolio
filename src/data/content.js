@@ -4,7 +4,8 @@
 export const profile = {
   name: "Amir Ali V",
   role: "Java Full Stack Developer",
-  tagline: "Full Stack Developer | UI/UX Enthusiast",
+  // What the hero decodes under the name.
+  headline: "Java Software Developer",
   location: "Malappuram, Kerala, India",
   timezone: "Asia/Kolkata",
   email: "amiralivillan@gmail.com",
