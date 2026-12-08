@@ -1,53 +1,53 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "../lib/motion";
 
 /**
- * Drives the page with Lenis so scrolling has weight to it, and exposes the
- * instance on `window.__lenis` for the nav to use when jumping to a section.
+ * Lenis smooth scrolling, driven by GSAP's ticker so scroll-linked
+ * animations (ScrollTrigger) and the scroll position update in the same
+ * frame. The instance lives on `window.__lenis` for `scrollToSection`.
  *
- * Skipped entirely when the visitor prefers reduced motion — hijacking scroll
- * for someone who asked for less motion is the wrong trade.
+ * Skipped for anyone who prefers reduced motion: native scrolling only.
  */
 export function useSmoothScroll() {
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
+    if (prefersReducedMotion()) return;
 
+    history.scrollRestoration = "manual";
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.35,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.6,
     });
-
     window.__lenis = lenis;
+    if (document.documentElement.classList.contains("booting")) lenis.stop();
+    const onBoot = new MutationObserver(() => {
+      if (document.documentElement.classList.contains("booting")) lenis.stop();
+      else lenis.start();
+    });
+    onBoot.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-    let frame;
-    const raf = (time) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(frame);
+      onBoot.disconnect();
+      gsap.ticker.remove(tick);
       lenis.destroy();
       delete window.__lenis;
     };
   }, []);
 }
 
-/** Scrolls to a section id through Lenis when it is available, else natively. */
-export function scrollToSection(id, offset = -80) {
-  const target = document.getElementById(id);
-  if (!target) return;
-
+/** Scrolls so the camera lands on station `i` (one screen-height per station). */
+export function scrollToStation(i, { immediate = false } = {}) {
+  const top = i * window.innerHeight;
   if (window.__lenis) {
-    window.__lenis.scrollTo(target, { offset, duration: 1.2 });
+    window.__lenis.scrollTo(top, { duration: immediate ? 0 : 2.2, immediate, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
     return;
   }
-  const top = target.getBoundingClientRect().top + window.scrollY + offset;
-  window.scrollTo({ top, behavior: "smooth" });
+  window.scrollTo({ top, behavior: immediate || prefersReducedMotion() ? "auto" : "smooth" });
 }

@@ -4,7 +4,7 @@ import { useInView } from "react-intersection-observer";
 import { GraduationCap, MapPin, Sparkles } from "lucide-react";
 import { Reveal, SectionHeading } from "../../library/Reveal";
 import { GlassChip, Spotlight, TiltCard } from "../../library/Glass";
-import { concepts, education, profile, stats } from "../../data/content";
+import { concepts, education, profile, stats } from "../../../data/content";
 
 /** A stat that counts up the first time it scrolls into view. */
 const StatCard = ({ label, value, suffix, delay }) => {

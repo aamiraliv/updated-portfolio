@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
 import { Reveal, SectionHeading } from "../../library/Reveal";
 import { GlassChip, Spotlight } from "../../library/Glass";
-import { projects } from "../../data/content";
+import { projects } from "../../../data/content";
 import { cn } from "../../lib/utils";
 
 const ProjectCard = ({ project, index }) => {

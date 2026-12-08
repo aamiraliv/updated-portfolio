@@ -8,7 +8,7 @@ import { DotPattern } from "../library/DotBackground";
 import { cn } from "../lib/utils";
 import Technology from "./Technology";
 import { Reveal } from "../library/Reveal";
-import { profile, socials } from "../data/content";
+import { profile, socials } from "../../data/content";
 
 /** Live clock in Amir's timezone — the old one froze at first render. */
 const useLocalTime = (timeZone) => {

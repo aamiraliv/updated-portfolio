@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import copy from "copy-to-clipboard";
-import SiteLogo from "../assets/siteLogo.png";
-import wings from "../assets/wings.svg";
-import crumpledPaper from "../assets/crumpled-paper.avif";
-import { profile } from "../data/content";
+import SiteLogo from "../../assets/siteLogo.png";
+import wings from "../../assets/wings.svg";
+import crumpledPaper from "../../assets/crumpled-paper.avif";
+import { profile } from "../../data/content";
 
 export const UserLogo = () => {
   const [isCopied, setIsCopied] = useState(false);

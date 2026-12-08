@@ -1,7 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X } from "lucide-react";
-import { navItems } from "../data/content";
+import { navItems } from "../../data/content";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { scrollToSection } from "../hooks/useSmoothScroll";
 

@@ -3,7 +3,7 @@ import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { Briefcase, GraduationCap } from "lucide-react";
 import { Reveal, SectionHeading } from "../../library/Reveal";
 import { GlassChip, Spotlight } from "../../library/Glass";
-import { education, experience } from "../../data/content";
+import { education, experience } from "../../../data/content";
 
 /** Work and study merged into one chronological rail. */
 const timeline = [

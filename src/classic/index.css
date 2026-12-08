@@ -1,0 +1,485 @@
+@import "tailwindcss";
+
+@theme {
+  --font-poppins: "Poppins", sans-serif;
+  --font-outfit: "Outfit", sans-serif;
+  --font-audiowide: "Audiowide", cursive;
+  --font-bodoni: "Bodoni Moda", serif;
+  --font-orbitron: "Orbitron", sans-serif;
+  --font-poiret: "Poiret One", cursive;
+  --font-reenie: "Reenie Beanie", cursive;
+  --font-sixcaps: "Six Caps", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  font-family: var(--font-poppins);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: #060010;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-x: hidden;
+}
+
+/* Lenis drives scrolling itself; the native smooth behaviour fights it. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Glassmorphism surfaces
+   One definition shared by every frosted card, so the material reads the same
+   everywhere: blurred + saturated backdrop, translucent fill, a top-lit 1px
+   edge, and a soft inner highlight.
+--------------------------------------------------------------------------- */
+.glass-panel {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -20px 60px -20px rgba(255, 255, 255, 0.06),
+    0 18px 50px -24px rgba(0, 0, 0, 0.8);
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    background 300ms ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 -20px 60px -20px rgba(255, 255, 255, 0.09),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* The nav pill sits over moving artwork, so it blurs harder than a card. */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 10px 32px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Safari and Firefox without backdrop-filter get an opaque fallback rather
+   than an unreadable transparent card. */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel,
+  .glass-nav {
+    background: rgba(18, 14, 34, 0.9);
+  }
+}
+
+/* Text that catches a travelling highlight. */
+.text-shine {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 3.5s ease-in-out infinite;
+}
+
+/* Gradient text with a highlight sweeping across it. Two background layers
+   clipped to the glyphs: the moving shine on top, the fixed gradient below. */
+.text-gradient-shine {
+  background-image:
+    linear-gradient(
+      100deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.75) 50%,
+      transparent 65%
+    ),
+    linear-gradient(to bottom, #edeffd 0%, #b79ce0 45%, #6a1b9a 100%);
+  background-size:
+    250% 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-gradient-shine 4s ease-in-out infinite;
+}
+
+@keyframes text-gradient-shine {
+  0% {
+    background-position:
+      150% 0,
+      0 0;
+  }
+  60%,
+  100% {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+}
+
+@keyframes text-shine {
+  0% {
+    background-position: -200% 0;
+  }
+  50% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Slow drift for the ambient glow blobs behind the sections. */
+.ambient-blob {
+  animation: ambient-drift 18s ease-in-out infinite alternate;
+  /* The keyframes animate `translate`/`scale`, not `transform`, so hint those
+     to keep the blurred blobs on the compositor instead of repainting. */
+  will-change: translate, scale;
+}
+.ambient-blob--slow {
+  animation-duration: 26s;
+}
+.ambient-blob--rev {
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes ambient-drift {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: 60px 40px;
+    scale: 1.12;
+  }
+  100% {
+    translate: -40px 20px;
+    scale: 0.95;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dot and ring cursor (mouse/trackpad only; see CustomCursor.jsx)
+--------------------------------------------------------------------------- */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 500;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  will-change: transform;
+}
+
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: #f3eeff;
+  box-shadow: 0 0 10px 2px rgba(139, 92, 246, 0.85);
+}
+
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(167, 139, 250, 0.65);
+  transition:
+    opacity 200ms ease,
+    background-color 250ms ease,
+    border-color 250ms ease;
+}
+
+.cursor-ring[data-hover="true"] {
+  background-color: rgba(139, 92, 246, 0.12);
+  border-color: rgba(196, 181, 253, 0.8);
+}
+
+.cursor-ripple {
+  position: fixed;
+  z-index: 499;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  pointer-events: none;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(167, 139, 250, 0.8);
+  box-shadow: 0 0 8px rgba(124, 58, 237, 0.8);
+  animation: cursor-ripple 500ms ease-out forwards;
+}
+
+@keyframes cursor-ripple {
+  to {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Film grain: a fixed noise layer that jitters a few times a second. It moves
+   by transform only, so the compositor handles it without repainting.
+--------------------------------------------------------------------------- */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.07;
+}
+
+.film-grain::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.9s steps(6) infinite;
+  will-change: transform;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-6%, 4%); }
+  33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(8%, 2%); }
+  83% { transform: translate(-7%, -5%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------------------------------------------------------------------------
+   Glass buttons with a light travelling around the edge (hero CTAs).
+   ::before is a conic gradient masked down to a 1px ring and spun via an
+   animatable custom property; ::after is a soft blurred copy for the glow.
+--------------------------------------------------------------------------- */
+@property --edge-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.glass-glow-btn {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.04)
+  );
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 24px -10px rgba(76, 29, 149, 0.7);
+  transition:
+    background 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms ease;
+}
+
+.glass-glow-btn::before,
+.glass-glow-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--edge-angle),
+    rgba(255, 255, 255, 0.12) 0deg,
+    rgba(255, 255, 255, 0.12) 200deg,
+    #a78bfa 250deg,
+    #f0abfc 290deg,
+    #7dd3fc 320deg,
+    rgba(255, 255, 255, 0.12) 360deg
+  );
+  animation: edge-spin 3.2s linear infinite;
+}
+
+/* The ring: keep only a 1px border of the gradient. */
+.glass-glow-btn::before {
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* The glow: the same gradient, blurred, sitting behind. */
+.glass-glow-btn::after {
+  z-index: -1;
+  filter: blur(8px);
+  opacity: 0.45;
+  transition: opacity 250ms ease;
+}
+
+.glass-glow-btn:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.06)
+  );
+  transform: translateY(-1px);
+}
+
+.glass-glow-btn:hover::after {
+  opacity: 0.75;
+}
+
+/* The quieter of the pair spins the other way, more dimly. */
+.glass-glow-btn--quiet::before,
+.glass-glow-btn--quiet::after {
+  animation-direction: reverse;
+  animation-duration: 4.2s;
+}
+
+.glass-glow-btn--quiet::after {
+  opacity: 0.25;
+}
+
+@keyframes edge-spin {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+
+/* Blinking caret after the hero role line. */
+.code-caret {
+  animation: caret 1.1s steps(1) infinite;
+}
+
+/* Terminal caret on the stack cards. */
+@keyframes caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+@theme inline {
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-shine: shine var(--duration) infinite linear;
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+
+  @keyframes shine {
+    0% {
+      background-position: 0% 0%;
+    }
+    50% {
+      background-position: 100% 100%;
+    }
+    to {
+      background-position: 0% 0%;
+    }
+  }
+}
+
+/* Anyone who asks for less motion gets a still page, not a slower one. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

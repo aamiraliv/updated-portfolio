@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { stack, stackCategories } from "../../data/stack";
-import { socials } from "../../data/content";
+import { stack, stackCategories } from "../../../data/stack";
+import { socials } from "../../../data/content";
 import { StackCard } from "./StackCard";
 
 const ArrowIcon = ({ dir = "right" }) => (

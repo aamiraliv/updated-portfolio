@@ -1,22 +1,26 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { resolve } from "node:path";
 
-// https://vite.dev/config/
+// Two pages: the 3D world at / and the previous, lighter site at /classic/.
+// Separate HTML entries keep their stylesheets apart and work on any static
+// host without rewrite rules.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // The WebGL bits (ogl/aurora, cobe/globe) and motion are large enough that
-    // bundling them with app code pushed the single chunk past 800 kB.
     rollupOptions: {
+      input: {
+        main: resolve(import.meta.dirname, "index.html"),
+        classic: resolve(import.meta.dirname, "classic/index.html"),
+      },
       output: {
         manualChunks: {
           react: ["react", "react-dom", "react-router-dom"],
-          motion: ["motion", "framer-motion"],
-          webgl: ["ogl", "cobe"],
+          three: ["three"],
         },
       },
     },
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 900,
   },
 });

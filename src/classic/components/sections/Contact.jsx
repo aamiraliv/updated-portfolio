@@ -6,7 +6,7 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { TbBrandLeetcode } from "react-icons/tb";
 import { Reveal, SectionHeading } from "../../library/Reveal";
 import { Spotlight, TiltCard } from "../../library/Glass";
-import { profile, socials } from "../../data/content";
+import { profile, socials } from "../../../data/content";
 
 const links = [
   { label: "GitHub", href: socials.github, Icon: FaGithub },

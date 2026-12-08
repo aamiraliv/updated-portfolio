@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowUp } from "lucide-react";
-import { profile } from "../data/content";
+import { profile } from "../../data/content";
 import { scrollToSection } from "../hooks/useSmoothScroll";
 
 export const Footer = () => (
